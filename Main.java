@@ -1,9 +1,104 @@
+import java.io.Console;
+import java.nio.charset.Charset;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
         System.out.println("====================================");
         System.out.println("           MISSION GUARD");
         System.out.println("     UAV Mission Management System");
         System.out.println("====================================");
-        System.out.println("Development environment is ready.");
+        MissionManager manager = new MissionManager();
+        Console console = System.console();
+        Charset inputCharset = console == null ? Charset.defaultCharset() : console.charset();
+        try (Scanner scanner = new Scanner(System.in, inputCharset)) {
+            while (true) {
+                printMenu();
+                try {
+                    switch (readLine(scanner, "메뉴 선택").strip()) {
+                        case "1" -> enterMission(scanner, manager, false);
+                        case "2" -> printMissions(manager);
+                        case "3" -> enterMission(scanner, manager, true);
+                        case "4" -> {
+                            String id = readLine(scanner, "삭제할 임무 ID");
+                            System.out.println(manager.deleteMission(id) ? "임무를 삭제했습니다." : "존재하지 않는 임무 ID입니다.");
+                        }
+                        case "5" -> System.out.println("임무 시뮬레이션은 구현 예정입니다.");
+                        case "0" -> {
+                            System.out.println("프로그램을 종료합니다.");
+                            return;
+                        }
+                        default -> System.out.println("올바른 메뉴 번호를 선택해 주세요.");
+                    }
+                } catch (IllegalArgumentException e) {
+                    // 잘못된 입력은 안내한 뒤 메뉴로 돌아간다.
+                    System.out.println(e.getMessage());
+                }
+            }
+        } catch (NoSuchElementException e) {
+            System.out.println("입력이 끝나 프로그램을 종료합니다.");
+        }
+    }
+
+    private static void printMenu() {
+        System.out.println();
+        System.out.println("[1] 임무 등록");
+        System.out.println("[2] 임무 조회");
+        System.out.println("[3] 임무 수정");
+        System.out.println("[4] 임무 삭제");
+        System.out.println("[5] 임무 시뮬레이션 (구현 예정)");
+        System.out.println("[0] 프로그램 종료");
+    }
+
+    private static String readLine(Scanner scanner, String prompt) {
+        System.out.print(prompt + " >> ");
+        return scanner.nextLine();
+    }
+
+    private static int readNumber(Scanner scanner, String prompt) {
+        String input = readLine(scanner, prompt);
+        try {
+            return Integer.parseInt(input.strip());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(prompt + " 항목에는 정수를 입력해 주세요.");
+        }
+    }
+
+    // 등록과 수정이 같은 입력 순서를 사용한다. ID를 먼저 확인해 불필요한 입력을 줄인다.
+    private static void enterMission(Scanner scanner, MissionManager manager, boolean editing) {
+        String id = readLine(scanner, editing ? "수정할 임무 ID" : "임무 ID");
+        Mission existing = manager.findMissionById(id);
+        if (editing && existing == null) {
+            System.out.println("존재하지 않는 임무 ID입니다.");
+            return;
+        }
+        if (!editing && existing != null) {
+            System.out.println("이미 등록된 임무 ID입니다.");
+            return;
+        }
+        String name = readLine(scanner, "임무명");
+        String destination = readLine(scanner, "목적지");
+        int battery = readNumber(scanner, "초기 배터리");
+        int steps = readNumber(scanner, "전체 임무 단계 수");
+        if (editing) {
+            manager.updateMission(id, name, destination, battery, steps);
+            System.out.println("임무를 수정했습니다.");
+        } else {
+            manager.addMission(new Mission(id, name, destination, battery, steps));
+            System.out.println("임무를 등록했습니다.");
+        }
+    }
+
+    private static void printMissions(MissionManager manager) {
+        List<Mission> missions = manager.getMissions();
+        if (missions.isEmpty()) {
+            System.out.println("등록된 임무가 없습니다.");
+        } else {
+            for (Mission mission : missions) {
+                System.out.println(mission);
+            }
+        }
     }
 }
