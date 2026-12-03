@@ -34,7 +34,7 @@ public class Main {
                             String id = readLine(scanner, "삭제할 임무 ID");
                             System.out.println(manager.deleteMission(id) ? "임무를 삭제했습니다." : "존재하지 않는 임무 ID입니다.");
                         }
-                        case "5" -> System.out.println("임무 시뮬레이션은 구현 예정입니다.");
+                        case "5" -> simulateMission(scanner, manager);
                         case "0" -> {
                             System.out.println("프로그램을 종료합니다.");
                             return;
@@ -59,7 +59,7 @@ public class Main {
         System.out.println("[2] 임무 조회");
         System.out.println("[3] 임무 수정");
         System.out.println("[4] 임무 삭제");
-        System.out.println("[5] 임무 시뮬레이션 (구현 예정)");
+        System.out.println("[5] 임무 시뮬레이션");
         System.out.println("[0] 프로그램 종료");
     }
 
@@ -100,6 +100,16 @@ public class Main {
             manager.addMission(new Mission(id, name, destination, battery, steps));
             System.out.println("임무를 등록했습니다.");
         }
+    }
+
+    private static void simulateMission(Scanner scanner, MissionManager manager) {
+        Mission mission = manager.findMissionById(readLine(scanner, "임무 ID"));
+        if (mission == null) {
+            System.out.println("존재하지 않는 임무 ID입니다.");
+            return;
+        }
+        int faultStep = readNumber(scanner, "통신 장애 발생 단계 (0~" + mission.getTotalSteps() + ", 0: 없음)");
+        new MissionSimulator().simulate(mission, faultStep);
     }
 
     private static void printMissions(MissionManager manager) {
