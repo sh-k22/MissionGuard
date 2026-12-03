@@ -1,4 +1,5 @@
 import java.io.Console;
+import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -11,6 +12,14 @@ public class Main {
         System.out.println("     UAV Mission Management System");
         System.out.println("====================================");
         MissionManager manager = new MissionManager();
+        try {
+            if (manager.loadMissions()) {
+                System.out.println("임무 " + manager.getMissions().size() + "개를 불러왔습니다.");
+            }
+        } catch (IOException e) {
+            System.err.println("missions.csv 읽기 실패로 종료합니다: " + e.getMessage());
+            return;
+        }
         Console console = System.console();
         Charset inputCharset = console == null ? Charset.defaultCharset() : console.charset();
         try (Scanner scanner = new Scanner(System.in, inputCharset)) {
@@ -32,6 +41,8 @@ public class Main {
                         }
                         default -> System.out.println("올바른 메뉴 번호를 선택해 주세요.");
                     }
+                } catch (IOException e) {
+                    System.err.println("missions.csv 저장 실패. 변경 사항을 적용하지 않았습니다: " + e.getMessage());
                 } catch (IllegalArgumentException e) {
                     // 잘못된 입력은 안내한 뒤 메뉴로 돌아간다.
                     System.out.println(e.getMessage());
@@ -67,7 +78,7 @@ public class Main {
     }
 
     // 등록과 수정이 같은 입력 순서를 사용한다. ID를 먼저 확인해 불필요한 입력을 줄인다.
-    private static void enterMission(Scanner scanner, MissionManager manager, boolean editing) {
+    private static void enterMission(Scanner scanner, MissionManager manager, boolean editing) throws IOException {
         String id = readLine(scanner, editing ? "수정할 임무 ID" : "임무 ID");
         Mission existing = manager.findMissionById(id);
         if (editing && existing == null) {
