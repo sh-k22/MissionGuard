@@ -17,7 +17,8 @@ public class MissionManager {
     // 등록 순서를 유지하며 프로그램 실행 중의 임무를 관리한다.
     private final ArrayList<Mission> missions = new ArrayList<>();
 
-    // 파일이 없으면 false, 헤더만 있는 정상 파일을 포함해 읽기에 성공하면 true이다.
+    // CSV 파일에서 임무 불러오기
+    // 파일이 없으면 false, 헤더만 있는 정상 파일을 포함해 읽기에 성공하면 true.
     public boolean loadMissions() throws IOException {
         ArrayList<Mission> loaded = new ArrayList<>();
         HashSet<String> ids = new HashSet<>();
@@ -58,7 +59,8 @@ public class MissionManager {
         return true;
     }
 
-    // 같은 디렉터리에 완성된 임시 파일을 만든 뒤 원자적으로 교체한다.
+    // CSV 파일에 임무 저장
+    // 같은 디렉터리에 완성된 임시 파일을 만든 뒤 원자적으로 교체.
     private void saveMissions(List<Mission> updated) throws IOException {
         Path temp = Files.createTempFile(CSV_FILE.toAbsolutePath().getParent(), "missions-", ".tmp");
         try {
@@ -85,6 +87,7 @@ public class MissionManager {
         }
     }
 
+    // 새로운 임무 등록
     public boolean addMission(Mission mission) throws IOException {
         if (mission == null) {
             throw new IllegalArgumentException("등록할 임무가 필요합니다.");
@@ -98,6 +101,7 @@ public class MissionManager {
         return missions.add(mission);
     }
 
+    // 전체 임무 목록 반환
     // 조회 결과를 통해 내부 목록에 임무를 추가하거나 삭제할 수 없도록 한다.
     public List<Mission> getMissions() {
         return List.copyOf(missions);
@@ -113,6 +117,7 @@ public class MissionManager {
         return null;
     }
 
+    // 기존 임무 수정
     public boolean updateMission(String id, String name, String destination, int battery, int steps)
             throws IOException {
         Mission mission = findMissionById(id);
@@ -127,6 +132,7 @@ public class MissionManager {
         return true;
     }
 
+    // 기존 임무 삭제
     public boolean deleteMission(String id) throws IOException {
         Mission mission = findMissionById(id);
         if (mission == null) {

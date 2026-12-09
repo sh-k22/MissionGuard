@@ -53,6 +53,7 @@ public class Main {
         }
     }
 
+    // 메뉴 출력
     private static void printMenu() {
         System.out.println();
         System.out.println("[1] 임무 등록");
@@ -63,11 +64,13 @@ public class Main {
         System.out.println("[0] 프로그램 종료");
     }
 
+    // 문자열 입력
     private static String readLine(Scanner scanner, String prompt) {
         System.out.print(prompt + " >> ");
         return scanner.nextLine();
     }
 
+    // 문자열 입력 후 정수로 변환
     private static int readNumber(Scanner scanner, String prompt) {
         String input = readLine(scanner, prompt);
         try {
@@ -77,7 +80,7 @@ public class Main {
         }
     }
 
-    // 등록과 수정이 같은 입력 순서를 사용한다. ID를 먼저 확인해 불필요한 입력을 줄인다.
+    // 임무 등록 및 수정에 필요한 정보 입력
     private static void enterMission(Scanner scanner, MissionManager manager, boolean editing) throws IOException {
         String id = readLine(scanner, editing ? "수정할 임무 ID" : "임무 ID");
         Mission existing = manager.findMissionById(id);
@@ -102,6 +105,7 @@ public class Main {
         }
     }
 
+    // 시뮬레이션할 임무 검색 및 실행
     private static void simulateMission(Scanner scanner, MissionManager manager) {
         Mission mission = manager.findMissionById(readLine(scanner, "임무 ID"));
         if (mission == null) {
@@ -112,6 +116,7 @@ public class Main {
         new MissionSimulator().simulate(mission, faultStep);
     }
 
+    // 전체 임무 목록 출력
     private static void printMissions(MissionManager manager) {
         List<Mission> missions = manager.getMissions();
         if (missions.isEmpty()) {

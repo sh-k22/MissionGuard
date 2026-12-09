@@ -2,7 +2,7 @@ import java.util.Locale;
 import java.util.StringJoiner;
 
 public class MissionSimulator {
-    // 교육용 시뮬레이션에서 사용하는 단계당 소모량(%p)과 부족 기준(%)
+    // 시뮬레이션에서 사용하는 단계당 소모량(%p)과 부족 기준(%)
     private static final int BATTERY_COST_PER_STEP = 10;
     private static final int LOW_BATTERY_THRESHOLD = 20;
 
@@ -15,6 +15,7 @@ public class MissionSimulator {
             throw new IllegalArgumentException("통신 장애 발생 단계는 0~" + totalSteps + " 사이여야 합니다.");
         }
 
+        // 실행 변수 초기화
         MissionState state = MissionState.READY;
         int battery = mission.getInitialBattery();
         int steps = 0;
@@ -28,11 +29,14 @@ public class MissionSimulator {
             state = transition(state, MissionState.RUNNING);
         }
 
+        // 단계별 진행
         while (state == MissionState.RUNNING) {
             // 장애가 발생한 단계도 수행 단계에 포함하므로 먼저 단계와 배터리를 갱신한다.
             steps++;
             battery = Math.max(0, battery - BATTERY_COST_PER_STEP);
             System.out.printf("[STEP %d/%d] 배터리: %d%%%n", steps, totalSteps, battery);
+
+            // 장애 판단(배터리 부족과 통신 장애를 각각 확인)
             if (battery <= LOW_BATTERY_THRESHOLD) {
                 causes.add("배터리 부족");
             }
