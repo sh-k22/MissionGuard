@@ -44,6 +44,7 @@ public class MissionSimulator {
                 causes.add("통신 장애");
             }
 
+            // 상태 전환
             // 마지막 단계에서도 두 장애를 모두 확인한 뒤 완료 여부를 결정한다.
             if (causes.length() > 0) {
                 System.out.println("[WARNING] " + causes);
